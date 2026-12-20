@@ -334,7 +334,8 @@ export function parse (purl: string, options?: PurlOptions): PackageURL {
   const at = remainder.lastIndexOf('@')
   let version: string | null = null
   if (at > lastSlash) {
-    version = decode(remainder.slice(at + 1), 'version')
+    // An empty version ("pkg:x/y@") is the same as no version.
+    version = decode(remainder.slice(at + 1), 'version') || null
     remainder = remainder.slice(0, at)
   }
   remainder = remainder.replace(/\/+$/, '')

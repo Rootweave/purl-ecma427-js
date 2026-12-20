@@ -128,3 +128,9 @@ test('review regressions', () => {
   assert.equal(isRegisteredType(`hac${kelvin}age`), false)
   assert.equal(canonicalize('pkg:cpan/drolsky/DateTime@1.55'), 'pkg:cpan/DROLSKY/DateTime@1.55')
 })
+
+test('empty version is no version', () => {
+  const chrome = 'pkg:chrome-extension/' + 'a'.repeat(32)
+  assert.equal(canonicalize(chrome + '@'), chrome)
+  assert.equal(canonicalize('pkg:pypi/x@'), 'pkg:pypi/x')
+})
