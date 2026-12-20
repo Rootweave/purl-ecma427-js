@@ -19,6 +19,7 @@ ATOMS = [
     "\x00", "uuid=1", "checksum=sha1:a,sha256:b", "١", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "otp/", "#SRC/X", "%0A", "%D9%A1", "repository_url=adb-1.azuredatabricks.net", "repository_url=http://[x",
     "repository_url=https://u@X.Databricks.com:1/", "A=", "a=", "\u212a", "%2F%2F", "cpan/", "lc/",
+    "%EA%9F%8C", "%EA%9F%8E", "%C6%9B", "%CE%A3", "\u03a3", "\u0295", "%C4%B0", "\u0130", "%C3%9F", "luarocks/",
 ]
 
 NODE = r"""

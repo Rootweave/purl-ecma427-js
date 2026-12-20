@@ -134,3 +134,18 @@ test('empty version is no version', () => {
   assert.equal(canonicalize(chrome + '@'), chrome)
   assert.equal(canonicalize('pkg:pypi/x@'), 'pkg:pypi/x')
 })
+
+test('Unicode 16.0 case mapping, whatever the engine', async () => {
+  const { UNICODE_VERSION } = await import('../dist/index.js')
+  assert.equal(UNICODE_VERSION, '16.0.0')
+  const cases = [
+    ['pkg:pypi/%EA%9F%8E', 'pkg:pypi/%EA%9F%8E'],
+    ['pkg:pypi/%EA%9F%8C', 'pkg:pypi/%EA%9F%8D'],
+    ['pkg:luarocks/%CA%95%CE%A3', 'pkg:luarocks/%CA%95%CF%82'],
+    ['pkg:luarocks/%CE%A3', 'pkg:luarocks/%CF%83'],
+    ['pkg:pypi/%C4%B0', 'pkg:pypi/i%CC%87'],
+    ['pkg:cpan/%C6%9B/x', 'pkg:cpan/%EA%9F%9C/x'],
+    ['pkg:cpan/stra%C3%9Fe/x', 'pkg:cpan/STRASSE/x']
+  ]
+  for (const [given, expected] of cases) assert.equal(canonicalize(given), expected, given)
+})

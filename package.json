@@ -1,6 +1,6 @@
 {
   "name": "@rootweave/purl-ecma427",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Package URL (PURL) parsing, building and validation conforming to ECMA-427 and the registered PURL type definitions",
   "keywords": [
     "purl",

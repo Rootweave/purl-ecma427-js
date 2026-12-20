@@ -7,9 +7,10 @@
  * @packageDocumentation
  */
 
+import { lower, upper, UNICODE_VERSION } from './casing.js'
 import { SPEC_COMMIT, TYPES } from './types.js'
 
-export { SPEC_COMMIT }
+export { SPEC_COMMIT, UNICODE_VERSION }
 
 /** Thrown for a string or components that do not form a valid PURL. */
 export class PurlError extends Error {
@@ -79,11 +80,6 @@ function decode (text: string, what: string): string {
   }
 }
 
-/** Unicode default lowercase, as ECMA-427 5.5 asks (culture-invariant). */
-function lower (text: string): string {
-  return text.toLowerCase()
-}
-
 /** Lowercase A-Z only: for the scheme, the type and qualifier keys, which are ASCII by definition. */
 function asciiLower (text: string): string {
   return text.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32))
@@ -96,13 +92,13 @@ const PATH_NAME_TYPES = new Set(['git'])
 // Normalization rules that type definitions state in prose.
 const PROSE_NAME_RULES: Record<string, (name: string) => string> = {
   // PEP 503: lowercase, runs of '-', '_' and '.' become a single '-'.
-  pypi: (name) => name.toLowerCase().replace(/[-_.]+/g, '-')
+  pypi: (name) => lower(name).replace(/[-_.]+/g, '-')
 }
 
 function checkTypeSpecific (type: string, namespaceSegments: string[], name: string, qualifiers: Map<string, string>): string {
   if (type === 'cpan') {
     // "When present, it represents the CPAN author/publisher ID (CPANID) and shall be uppercase."
-    namespaceSegments.splice(0, namespaceSegments.length, ...namespaceSegments.map((s) => s.toUpperCase()))
+    namespaceSegments.splice(0, namespaceSegments.length, ...namespaceSegments.map(upper))
   }
   if (type === 'cpan' && name.includes('::')) {
     // "A distribution name shall not contain the string '::'" (a module name is not a distribution).
