@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The project follows
   `UNICODE_VERSION` names the version.
 - An empty version (`pkg:chrome-extension/<id>@`) counts as no version; it
   used to fail the chrome-extension version pattern.
+- Trimming slashes and dots used regular expressions such as `/\/+$/`, which
+  take quadratic time on long runs of `/` that do not end the string
+  (50,000 slashes: 4 seconds); the trimming is now linear. Found by code
+  scanning.
 
 ## 0.1.0 - 2026-12-20
 

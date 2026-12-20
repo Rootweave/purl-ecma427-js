@@ -80,6 +80,15 @@ function decode (text: string, what: string): string {
   }
 }
 
+/** Removes a character repeated at the start and/or end, in linear time (regexes like /x+$/ backtrack quadratically). */
+function trimChar (text: string, char: string, start: boolean, end: boolean): string {
+  let first = 0
+  let last = text.length
+  if (start) while (first < last && text[first] === char) first++
+  if (end) while (last > first && text[last - 1] === char) last--
+  return text.slice(first, last)
+}
+
 /** Lowercase A-Z only: for the scheme, the type and qualifier keys, which are ASCII by definition. */
 function asciiLower (text: string): string {
   return text.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32))
@@ -126,8 +135,10 @@ function urlHost (url: string): string {
   const separator = url.indexOf('://')
   const rest = separator === -1 ? url : url.slice(separator + 3)
   const authority = rest.split(/[/?#]/, 1)[0] as string
-  const host = authority.slice(authority.lastIndexOf('@') + 1).replace(/:[0-9]*$/, '')
-  return asciiLower(host).replace(/\.+$/, '')
+  let host = authority.slice(authority.lastIndexOf('@') + 1)
+  const colon = host.lastIndexOf(':')
+  if (colon !== -1 && /^[0-9]*$/.test(host.slice(colon + 1))) host = host.slice(0, colon)
+  return trimChar(asciiLower(host), '.', false, true)
 }
 
 function isDatabricks (url: string): boolean {
@@ -222,7 +233,7 @@ function finish (
   const type = asciiLower(typeIn)
   let namespaceSegments = [...namespaceIn]
   // 5.6.4: leading and trailing slashes of a name are not significant.
-  let name = nameIn.replace(/^\/+|\/+$/g, '')
+  let name = trimChar(nameIn, '/', true, true)
   let version = versionIn
   let subpathSegments = subpathIn
   if (!name) throw new PurlError('a name is required')
@@ -319,14 +330,14 @@ export function parse (purl: string, options?: PurlOptions): PackageURL {
   if (colon === -1 || asciiLower(remainder.slice(0, colon)) !== 'pkg') {
     throw new PurlError(`a PURL starts with 'pkg:': ${JSON.stringify(purl)}`)
   }
-  remainder = remainder.slice(colon + 1).replace(/^\/+/, '')
+  remainder = trimChar(remainder.slice(colon + 1), '/', true, false)
   const slash = remainder.indexOf('/')
   if (slash === -1) throw new PurlError(`a PURL needs a type and a name: ${JSON.stringify(purl)}`)
   const type = remainder.slice(0, slash)
   remainder = remainder.slice(slash + 1)
   // The version follows the last '@' after the last '/': an '@' before it
   // belongs to the namespace, such as an unencoded npm scope ("@babel/core").
-  const lastSlash = remainder.replace(/\/+$/, '').lastIndexOf('/')
+  const lastSlash = trimChar(remainder, '/', false, true).lastIndexOf('/')
   const at = remainder.lastIndexOf('@')
   let version: string | null = null
   if (at > lastSlash) {
@@ -334,7 +345,7 @@ export function parse (purl: string, options?: PurlOptions): PackageURL {
     version = decode(remainder.slice(at + 1), 'version') || null
     remainder = remainder.slice(0, at)
   }
-  remainder = remainder.replace(/\/+$/, '')
+  remainder = trimChar(remainder, '/', false, true)
   const nameSlash = remainder.lastIndexOf('/')
   const name = decode(remainder.slice(nameSlash + 1), 'name')
   const namespaceSegments = nameSlash === -1
@@ -359,7 +370,7 @@ export function build (components: PurlComponents, options?: PurlOptions): Packa
   for (const [label, value] of [['namespace', namespace], ['version', version], ['subpath', subpath]] as const) {
     if (value !== null && value !== undefined && typeof value !== 'string') throw new TypeError(`${label} must be a string`)
   }
-  const namespaceSegments = namespace ? cleanSegments(namespace.replace(/^\/+|\/+$/g, '').split('/'), 'namespace', false) : []
+  const namespaceSegments = namespace ? cleanSegments(trimChar(namespace, '/', true, true).split('/'), 'namespace', false) : []
   const clean = new Map<string, string>()
   if (qualifiers !== null && qualifiers !== undefined) {
     if (typeof qualifiers !== 'object') throw new TypeError('qualifiers must be an object')

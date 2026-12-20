@@ -149,3 +149,17 @@ test('Unicode 16.0 case mapping, whatever the engine', async () => {
   ]
   for (const [given, expected] of cases) assert.equal(canonicalize(given), expected, given)
 })
+
+test('linear time on long runs of separators (no regex backtracking)', () => {
+  const inputs = [
+    () => parse('pkg:generic/' + '/'.repeat(200000) + 'x'),
+    () => parse('pkg:generic' + '/'.repeat(200000) + 'x/y'),
+    () => build({ type: 'generic', namespace: '/'.repeat(200000) + 'x', name: '/'.repeat(200000) + 'y' }),
+    () => build({ type: 'mlflow', name: 'm', qualifiers: { repository_url: 'h:0' + '.'.repeat(200000) + 'x' } })
+  ]
+  for (const run of inputs) {
+    const started = performance.now()
+    try { run() } catch (error) { if (!(error instanceof PurlError)) throw error }
+    assert.ok(performance.now() - started < 2000)
+  }
+})
