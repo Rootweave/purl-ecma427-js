@@ -3,7 +3,14 @@
 All notable changes to this project are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
-## 0.1.1 - 2026-12-20
+## 0.1.2 - 2026-12-21
+
+- Publishes the changes of 0.1.1, which was tagged but never published to npm:
+  its release run could not get a macOS runner. The release tests now run on
+  Linux and Windows; CI on every push still includes macOS. No code changes
+  since 0.1.1.
+
+## 0.1.1 - 2026-12-20 (not published)
 
 - Case folding now uses Unicode 16.0 case tables shipped with the package
   (ECMA-427 5.5), so canonical strings no longer depend on the runtime's
