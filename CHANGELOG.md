@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Registered types of purl-spec 7c32581 (2026-12-23): the new `nix` type
+  (namespace lowercased, name case-sensitive; qualifiers `flakeref`, `commit`,
+  `system`, `output`). The official suite's 17 nix cases pass.
+
 ## 0.1.2 - 2026-12-21
 
 - Publishes the changes of 0.1.1, which was tagged but never published to npm:
